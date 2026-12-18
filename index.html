@@ -147,6 +147,8 @@
         <span class="fail-tag">Demo day</span>
         <h3>What broke</h3>
         <p>Unfortunately right before demo day, about half an hour beforehand, we broke the gearbox of our robot during testing. The teeth of the external gears of the planetary completely sheared off along with the pins that held them onto the shaft. As a result, the gearbox was completely destroyed and the motor could not provide any resistance for the arm. Additionally the internal gears were also severely bent in several places.</p>
+
+        <p>We think the gearbox failed for two reasons. First, we were likely exceeding its stall torque limits. Whenever a player held the arm still or pushed back against it, the motor was close to stalling, and the gears had to carry close to the full stall torque of the motor through the 100:1 reduction. Second, the gearbox saw a lot of use. Over testing and demos we ran dozens of attempts, likely close to 80, and every one of them loaded the same gear teeth and pins over and over. We think the repeated high loads wore down and weakened the gears until the teeth and pins finally sheared off.</p>
       </div>
     </div>
   </div>
@@ -327,7 +329,7 @@
         <div class="prose">
           <h3>Software</h3>
           <p class="spec">adaptive_match.ino · overpower.ino</p>
-          <p>The Arduino reads the arm angle from the MT6701 encoder over I2C and the limit switch as an on/off signal. It uses these to decide how hard the motor should push, and sends that to the Spark MAX as a PWM signal, which drives the CIM motor. See the Software &amp; Firmware section below for how the code works.</p>
+          <p>The Arduino reads the arm angle from the MT6701 encoder over I2C, the limit switch as an on/off signal, and how hard the player is pushing from the strain gauge through the HX711. It uses these to decide how hard the motor should push, and sends that to the Spark MAX as a PWM signal, which drives the CIM motor. See the Software &amp; Firmware section below for how the code works.</p>
         </div>
       </div>
     </div>
@@ -343,7 +345,7 @@
     <div class="two-col">
       <div class="prose reveal">
         <h3 class="sub-h">Motor driver</h3>
-        <p>In terms of the motor driver, we needed one that could supply 60 Amps continuously while handling up to the motor’s maximum current draw of 130 Amps. Additionally, we wanted to spec out a motor driver that could definitely work with the CIM Brushed Motor. Because the motor is commonly used in FRC, we knew for sure that the REV Spark MAX would work (over PWM), since it seemed to be the primary touted motor driver in the robotics competition space. Additionally, we looked at other motor drivers, but staying within the budget was a major concern, especially for such an expensive single component (upwards of 120). One thing to note is that the REV Spark could function normally at 60 A and peak at 100 A max, which was still under our theoretical maximum current draw of 130 A. This note pushed us towards considering purchasing circuit breakers for power protection.</p>
+        <p>We got the CIM brushed motor for free from Olin's Robo Lab, so instead of picking a motor and driver together, we needed to find a motor driver that could work with the motor we already had. The driver had to supply 60 Amps continuously while handling up to the motor’s maximum current draw of 130 Amps. Because the CIM is commonly used in FRC, we knew for sure that the REV Spark MAX would work with it (over PWM), since it is the most widely used motor driver in the robotics competition space. We also looked at other motor drivers, but staying within the budget was a major concern, especially for such an expensive single component (upwards of $120 new). We found a used Spark MAX on eBay for $60, which made it the cheapest option on our list that we knew would work. One thing to note is that the Spark MAX is rated for 60 A continuous and 100 A peak, which is still under the CIM’s theoretical stall current of 130 A.</p>
         <table class="mini-table">
           <thead><tr><th>Controller</th><th>Price</th></tr></thead>
           <tbody>
@@ -367,13 +369,12 @@
 
     <h3 class="sub-h">Power / batteries</h3>
     <div class="two-col">
-      <ul class="prose bullets reveal">
-        <li>Discussion between SLA and LiPo (4s LiFePO4 or 3s LiPo)</li>
-        <li>Needed enough stored charge (amp hours) to supply 60 Amps continuously at 12V</li>
-        <li>Also cared about max discharge limits</li>
-        <li>From research online, it seems like a lot of entire FRC robots only need batteries that supply 12V 18 Ah.</li>
-        <li>Replaced XT60 battery connectors with Anderson connectors, and crimped Anderson connectors onto input and output of the motor driver.</li>
-      </ul>
+      <div class="prose reveal">
+        <p>For power, we needed a battery with enough stored charge (amp hours) to supply 60 Amps continuously at around 12 V, and that could also handle the much higher current the motor pulls when it stalls. That meant we cared about two numbers: capacity and maximum discharge rate. From research online, a lot of entire FRC robots run off a single 12 V 18 Ah sealed lead acid (SLA) battery, so we started there and compared SLA batteries against lithium options (a 3S LiPo or a 4S LiFePO4).</p>
+        <p>SLA batteries are relatively cheap, but the chemistry prevents it from being discharged as deeply as a LiPo battery. Draining an SLA too far shortens its life, so in practice we would only get to use a fraction of its rated capacity. Its voltage also sags more under high current. To be safe, we planned on needing about twice the amp hours from an SLA compared to the 1.25 times margin we planned on for a LiPo. The SLA batteries that met that requirement comfortably, like the 12 V 50 Ah SigmasTek, were too expensive, and cheaper ones like the 9 Ah Power-Sonic didn’t have enough capacity.</p>
+        <p>We ended up choosing the Ovonic 3S LiPo (11.1 V, 7600 mAh, 50C). Its 50C rating means it can supply 7.6 Ah × 50 = 380 A continuously, which is almost three times the CIM’s 130 A stall current, so we were never close to its discharge limit. For runtime, our estimated 200 W draw works out to about 18 A at 11.1 V. Even if we only use about 80% of the capacity, that is around 20 minutes of the motor pushing as hard as our estimate, or about 6 minutes at a constant 60 A. A match only lasts a minute or less and the motor isn’t pushing the whole time, so one charge covers many matches. Its voltage (12.6 V fully charged) is also close to the 12 V the Spark MAX is designed around, and at $36, it was cheaper than other SLAs that would meet our requirements.</p>
+        <p>The LiPo came with EC3 connectors, which we replaced with Anderson connectors. The other common choice for RC batteries is the XT60, but an XT60 only takes 60 A at peak, and our potential peak current was a lot higher than that (up to 130 A at stall). We also crimped Anderson connectors onto the input and output of the motor driver with 12 AWG wire, so the battery, Spark MAX and motor all plug together with the same connector.</p>
+      </div>
       <table class="mini-table reveal">
         <thead><tr><th>Battery</th><th>Spec</th><th>Price</th></tr></thead>
         <tbody>
@@ -386,8 +387,8 @@
       </table>
     </div>
     <div class="photo-row reveal-explode">
-      <figure class="fig zoomable"><img src="assets/img/battery-xt60.webp" alt="3S LiPo battery with its original XT60 connector" loading="lazy"></figure>
-      <figure class="fig zoomable"><img src="assets/img/battery-anderson.webp" alt="LiPo battery leads with Anderson connector" loading="lazy"></figure>
+      <figure class="fig zoomable"><img src="assets/img/battery-xt60.webp" alt="Ovonic 3S LiPo with an Anderson connector on its leads, next to an XT60 adapter lead" loading="lazy"></figure>
+      <figure class="fig zoomable"><img src="assets/img/battery-anderson.webp" alt="LiPo battery leads with Anderson contacts crimped on, before the housing was added" loading="lazy"></figure>
       <figure class="fig zoomable"><img src="assets/img/battery-charging.webp" alt="Ovonic 7600 mAh 3S LiPo on a balance charger" loading="lazy"></figure>
     </div>
 
@@ -404,7 +405,6 @@
       <div class="comp"><h4>Arduino UNO R4 WiFi</h4><p>We used the Arduino UNO R4 WiFi for interfacing with the motor controller and sensors. This is because the sensors primarily used I2C, while the motor controller used PWM. The Arduino gave us a familiar environment to work on and had all capabilities necessary for control.</p></div>
       <div class="comp"><h4>Limit switches</h4><p>For Emergency stops, we placed one at each side of the mechanical hard stops and one as a standalone trigger intended for the participant. Simple binary HIGH or LOW control over gpio.</p><p class="spec">V-153-1C25 micro switch × 2</p></div>
       <div class="comp"><h4>Magnetic encoder</h4><p class="spec">MT6701 · I2C</p><p>The magnetic encoder was used to detect angle using a hall effect. Simply put, a magnet is placed along our arm’s axis of rotation, and changes in its magnetic field is detected by an integrated circuit that translates these changes to angular rotation.</p><p>Need a diametric magnet, can be pressfit into output shaft. Typically 6mm in diameter and 2.5mm in height. Air gap between sensor and magnet should be about 0.5mm to 2mm.</p></div>
-      <div class="comp"><h4>Circuit breakers</h4><p class="spec">Trips at 100A</p><p>For limiting overcurrent.</p></div>
       <div class="comp"><h4>Wiring</h4><p class="spec">Battery: 12 AWG · Spark MAX in/out: 12 AWG, Anderson 1327</p></div>
     </div>
 
@@ -516,6 +516,8 @@
       <div class="flow-arrow"></div>
       <div class="flow-node"><span>Limit switch</span><small>pin 8 · on/off</small></div>
       <div class="flow-arrow"></div>
+      <div class="flow-node"><span>Strain gauge</span><small>HX711 · pins 6/7</small></div>
+      <div class="flow-arrow"></div>
       <div class="flow-node core"><span>Arduino UNO R4</span><small>50 Hz loop</small></div>
       <div class="flow-arrow"></div>
       <div class="flow-node"><span>Spark MAX</span><small>PWM · pin 9</small></div>
@@ -525,11 +527,21 @@
 
     <div class="two-col">
       <div class="prose reveal">
-        <p>For our code, we used Arduino C/C++. All of the code runs on the Arduino UNO R4 WiFi, and there is no computer in the loop once a sketch is uploaded. We had two variations of code, one which overpowered the player, and the other that adjusted difficulty as the match went on. Both sketches use the same encoder code and limit switch check.</p>
+        <p>For our code, we used Arduino C/C++. All of the code runs on the Arduino UNO R4 WiFi, and there is no computer in the loop once a sketch is uploaded. We had two variations of code, one which overpowered the player, and the other that adjusted difficulty as the match went on. Both sketches use the same encoder code, limit switch check and strain gauge reading.</p>
 
         <h3 class="sub-h">Reading the arm angle</h3>
         <p>The MT6701 encoder sits on the I2C bus at address <code>0x06</code>. Every reading, the Arduino asks for two bytes starting at register <code>0x03</code> and combines them into a 14-bit value (0 to 16383), which is scaled to 0–360°. If the transfer fails or fewer than two bytes come back, the function returns −1 so the rest of the code knows the reading is bad.</p>
         <p>Because the encoder reading wraps from 359° back to 0°, we also track a continuous angle. Any jump of more than 180° between two readings is treated as a wraparound and corrected, so the safety limits never see a false jump.</p>
+
+        <h3 class="sub-h">Reading the strain gauge</h3>
+        <p>The strain gauge is read through the HX711, a 24-bit ADC made for load cells and Wheatstone bridges. It does not use I2C like the encoder. Instead it has its own simple two-wire serial protocol: a data pin (DT, pin 6) and a clock pin (SCK, pin 7) that the Arduino drives. When the HX711 has finished a conversion, it pulls DT low. The Arduino then sends 25 clock pulses on SCK. On each of the first 24 pulses the HX711 puts one bit of the reading on DT, most significant bit first, and the 25th pulse tells it to keep using channel A with a gain of 128 for the next reading. The 24 bits are a signed (two’s complement) number, which the HX711 library turns into a <code>long</code>. If SCK is held high for more than 60&nbsp;µs the chip powers down, so the clock pulses have to be sent quickly.</p>
+        <p>The HX711 is much slower than our control loop. At its default rate it only has a new reading about 10 times a second, while our loop runs 50 times a second. If we called <code>read()</code> directly, the code would sit and wait for the next reading. To avoid that, we check <code>is_ready()</code> (which just looks at whether DT is low) and only read when there is new data. On startup, before anyone touches the handle, the code tares the gauge by averaging a few readings and saving that as zero. Every reading after that has the zero subtracted, so the numbers we use are raw ADC counts relative to the arm at rest. Depending on how the gauge is glued and wired, pushing the handle can make the counts go up or down, so a <code>FORCE_SIGN</code> setting flips the reading so that a positive number always means the player is pushing. We then average the last 3 readings (about 0.3 seconds) so that one noisy reading does not make the motor jump.</p>
+
+        <h3 class="sub-h">Turning force into motor output</h3>
+        <p>Both sketches turn the averaged force into a player effort between 0 and 1 by dividing it by <code>FORCE_FULL_SCALE</code>.</p>
+        <p class="spec">effort = constrain(average force / FORCE_FULL_SCALE, 0, 1)</p>
+        <p>The motor never jumps straight to a new output. Each loop, the output moves toward the target by at most a fixed step (2 per second in the adaptive match, 5 per second in the overpower version). Wins, faults and homing skip this ramp and stop the motor right away.</p>
+        <p>If the HX711 is not found at startup, or no new reading has come in for 500&nbsp;ms (for example a loose wire mid-match), the code stops using the force reading and falls back to a version that does not need it, so the robot still behaves predictably.</p>
 
         <h3 class="sub-h">Driving the motor</h3>
         <p>The Spark MAX is controlled over PWM using the Arduino <code>Servo</code> library, the same signal an RC servo uses. A 1500&nbsp;µs pulse is neutral, and the library is limited to 1000–2000&nbsp;µs. In the adaptive match, we wrote a helper that takes an output between −1 and 1 and converts it to a pulse width, so the rest of the code never deals with microseconds directly.</p>
@@ -541,27 +553,21 @@
 
       <div class="code reveal">
         <div class="code-head"><span></span><span></span><span></span><em>adaptive_match.ino (excerpt)</em></div>
-<pre><code><span class="c">// Calculate increasing motor strength</span>
-<span class="t">float</span> fightStrength =
-  <span class="f">calculateDifficulty</span>(elapsedSeconds);
-
-<span class="c">// Calculate how long motor fights each cycle</span>
-<span class="t">unsigned long</span> driveDuration =
-  <span class="f">calculateDriveDuration</span>(elapsedSeconds);
-
-<span class="c">// Determine position within resistance cycle</span>
-<span class="t">unsigned long</span> cyclePosition =
-  (currentTime - matchStartTime) % CYCLE_DURATION;
-
-<span class="c">// Alternate between fighting and giving ground</span>
-<span class="k">if</span> (cyclePosition &lt; driveDuration) {
-  <span class="c">// Robot actively fights the player</span>
-  <span class="f">setMotorOutput</span>(fightStrength);
+<pre><code><span class="k">if</span> (cyclePosition &gt;= driveDuration) {
+  targetOutput = 0;  <span class="c">// rest part of the cycle, give ground</span>
+} <span class="k">else if</span> (now &lt; backoffUntil) {
+  targetOutput = 0;  <span class="c">// player just yanked the arm, ease off</span>
+} <span class="k">else if</span> (<span class="f">forceOK</span>()) {
+  <span class="c">// push back with a fraction of what the player is putting in</span>
+  targetOutput = FIGHT_MAX_OUTPUT * <span class="f">playerEffort</span>() * matchRatio;
+  targetOutput = <span class="f">constrain</span>(targetOutput, FIGHT_START_OUTPUT, FIGHT_MAX_OUTPUT);
+} <span class="k">else</span> {
+  targetOutput = <span class="f">calculateDifficulty</span>(elapsedSeconds);  <span class="c">// no strain gauge</span>
 }
-<span class="k">else</span> {
-  <span class="c">// Robot temporarily gives ground</span>
-  <span class="f">stopMotor</span>();
-}</code></pre>
+
+<span class="c">// ramp toward the target instead of jumping</span>
+<span class="f">setMotorOutput</span>(<span class="f">slewTo</span>(motorOutput, targetOutput,
+  OUTPUT_SLEW * SAMPLE_INTERVAL / 1000.0));</code></pre>
       </div>
     </div>
 
@@ -572,20 +578,24 @@
         <p class="spec">firmware/adaptive_match/adaptive_match.ino</p>
         <p>This is the version where the player can win. The match is a simple state machine:</p>
         <ul class="states"><li>WAITING</li><li>→</li><li>PLAYING</li><li>→</li><li class="st-good">PLAYER_WON</li><li>/</li><li class="st-bad">FAULT</li></ul>
-        <p style="margin-top:14px">After homing, there is a 3 second countdown with the red LED on. When the green LED turns on, the match starts. The robot works in 2 second cycles: for part of each cycle it pushes, and for the rest it stops and gives ground. Over the first 20 seconds, its strength ramps from 20% to 50% output and the pushing part of each cycle grows from 1.1 s to the full 2 s, so the longer the match goes, the harder it gets. If the player pushes the arm 50° past home (down to 200°), the motor stops and the player wins.</p>
+        <p style="margin-top:14px">After homing, there is a 3 second countdown with the red LED on. When the green LED turns on, the match starts. The robot works in 2 second cycles: for part of each cycle it pushes, and for the rest it eases off and gives ground. The pushing part of each cycle grows from 1.1 s to the full 2 s over the first 20 seconds.</p>
+        <p>While it is pushing, the robot matches a fraction of the player’s effort. That fraction (the match ratio) starts at 0.6 and rises to 1.0 over the first 20 seconds. Early in the match the robot pushes back with less than the player, so the player gains ground, and by the end it pushes back with the same effort, so the player has to push harder or take advantage of the rest periods to win. The output is kept between 20% and 50%, so a player who barely pushes still feels some resistance and a very strong player can’t make the motor go above 50%.</p>
+        <p class="spec">target = 0.5 × effort × match ratio, kept between 0.2 and 0.5</p>
+        <p>If the force jumps by more than 10,000 counts in a single reading, the motor eases off for 300&nbsp;ms. This makes the robot give ground instead of fighting a sudden spike. If the strain gauge is not working, the strength instead ramps from 20% to 50% with time. If the player pushes the arm 50° past home (down to 200°), the motor stops and the player wins.</p>
       </div>
       <div class="sw-card">
         <h4>Overpower</h4>
         <p class="spec">firmware/overpower/overpower.ino</p>
-        <p>This version is meant to beat the player. After homing, it ramps the motor output up and holds it at a capped value (a maximum pulse of 1700&nbsp;µs) instead of letting off. The arm is allowed to move 40° either side of home, and if it leaves that range, the motor stops.</p>
-        <p>This sketch also sets up the HX711 strain gauge amplifier and zeroes (tares) it on startup. We left in the variables for a 1 second moving average and percent change in force, but in this version the force reading is not yet used to change the motor output.</p>
+        <p>This version is meant to beat the player. After homing, it always pushes a little harder than the player: the target output is the player’s effort plus 0.2, with a minimum of 0.3 so the arm holds its position even when nobody is pushing. The harder the player pushes, the harder the motor pushes back, up to its cap (a maximum pulse of 1700&nbsp;µs). It never lets off during the match.</p>
+        <p class="spec">target = effort + 0.2, kept between 0.3 and 1 (1 = 1700 µs)</p>
+        <p>The arm is allowed to move 40° either side of home, and if it leaves that range, the motor stops. If the strain gauge is not working, the motor pushes at its full capped output, like our earlier prototype.</p>
       </div>
     </div>
 
     <div class="two-col" style="margin-top:40px">
       <div class="prose reveal">
         <h3 class="sub-h">Timing</h3>
-        <p>Both sketches run their control loop at 50 Hz (every 20 ms) using <code>millis()</code> instead of <code>delay()</code>, so the loop never blocks. Reading the encoder is a two byte I2C transfer, which takes well under a millisecond, so there is plenty of time left in each cycle. A new motor command goes out on the next servo pulse, so the motor responds within about one loop cycle. Status is printed over serial at 115200 baud (every 200 ms in the adaptive match) for debugging.</p>
+        <p>Both sketches run their control loop at 50 Hz (every 20 ms) using <code>millis()</code> instead of <code>delay()</code>, so the loop never blocks. Reading the encoder is a two byte I2C transfer, which takes well under a millisecond, so there is plenty of time left in each cycle. The HX711 only has new data about every 100 ms, so it is read on roughly every fifth loop, and the 25 clock pulses for a reading also take well under a millisecond. A new motor command goes out on the next servo pulse, so the motor responds within about one loop cycle. Status is printed over serial at 115200 baud (every 200 ms in the adaptive match) for debugging.</p>
 
         <h3 class="sub-h">Designing for failure</h3>
         <ul class="bullets">
@@ -593,6 +603,8 @@
           <li><b>Software angle limits:</b> the adaptive match faults if the arm goes below 190° or above 300°. The overpower version stops outside 210–290°.</li>
           <li><b>Encoder errors:</b> if an I2C read fails (for example a loose wire), the adaptive match goes into a fault and stops the motor instead of driving blind. The overpower version sends a neutral signal for that cycle.</li>
           <li><b>Homing timeout:</b> if the arm cannot reach home in 10 seconds, the motor stops. In the adaptive match, this is a fault and the match never starts.</li>
+          <li><b>Strain gauge loss:</b> if the HX711 is missing at startup or stops sending readings for 500&nbsp;ms, both sketches fall back to control that does not use force instead of acting on an old reading.</li>
+          <li><b>Gearbox protection:</b> the motor output ramps toward its target instead of jumping, and the adaptive match eases off for 300&nbsp;ms when the player suddenly yanks the arm.</li>
           <li><b>Latched end states:</b> after a win or a fault, the motor controller is held at neutral until the Arduino is reset.</li>
         </ul>
       </div>
@@ -601,10 +613,9 @@
         <ul class="deps">
           <li><code>Wire.h</code> (built-in, I2C)</li>
           <li><code>Servo.h</code> (Arduino Servo library)</li>
-          <li><code>HX711.h</code> (HX711 Arduino Library by Bogdan Necula, overpower sketch only)</li>
+          <li><code>HX711.h</code> (HX711 Arduino Library by Bogdan Necula)</li>
           <li><code>math.h</code></li>
           <li>Arduino IDE with the Arduino UNO R4 board package</li>
-          <li>REV Hardware Client</li>
         </ul>
         <h3 class="sub-h">Pin map</h3>
         <table class="mini-table">
@@ -629,11 +640,11 @@
 <section class="section alt" id="budget">
   <div class="wrap">
     <p class="kicker">08 — Bill of Materials</p>
-    <h2>$250 spent · $591 to rebuild</h2>
+    <h2>$250 spent · $592 to rebuild</h2>
 
-    <div class="budget-bar reveal" aria-label="Spent 250 of 591 dollars total value">
-      <div class="bb-spent" style="--w:42.3%"><span>Spent $250</span></div>
-      <div class="bb-free"><span>Free / found $341</span></div>
+    <div class="budget-bar reveal" aria-label="Spent 250 of 592 dollars total value">
+      <div class="bb-spent" style="--w:42.2%"><span>Spent $250</span></div>
+      <div class="bb-free"><span>Free / found $342</span></div>
     </div>
 
     <div class="bom-filter reveal">
@@ -662,6 +673,7 @@
           <tr data-c="elec"><td>V-153-1C25 Micro Switch</td><td>V-153-1C25</td><td>2</td><td class="num">6 <small>(3 each)</small></td><td class="num">6</td></tr>
           <tr data-c="elec"><td>Arduino R4 Wifi</td><td></td><td>1</td><td class="num">22</td><td class="num free">Free</td></tr>
           <tr data-c="elec"><td>HX711 load cell amplifier</td><td><a href="https://www.amazon.com/dp/B010FG9RXO" target="_blank" rel="noopener">B010FG9RXO</a></td><td>1</td><td class="num">7</td><td class="num">7</td></tr>
+          <tr data-c="elec"><td>Strain Gauge</td><td>EA-13-240LZ-120/E</td><td>1</td><td class="num">1</td><td class="num free">Free</td></tr>
           <tr data-c="elec"><td>MT6701 magnetic rotary encoder</td><td><a href="https://www.amazon.com/dp/B0D3F44HZL" target="_blank" rel="noopener">MT6701</a></td><td>1</td><td class="num">6</td><td class="num">6</td></tr>
           <tr data-c="mech"><td>TPU Filament</td><td></td><td>100g</td><td class="num">2 <small>(20 per kg)</small></td><td class="num free">Free</td></tr>
           <tr data-c="mech"><td>PLA Filament</td><td></td><td>100g</td><td class="num">2 <small>(20 per kg)</small></td><td class="num free">Free</td></tr>
@@ -672,7 +684,7 @@
           <tr data-c="hw"><td>3in countersink wood screw</td><td></td><td>4</td><td class="num">4 <small>(1 each)</small></td><td class="num free">Free</td></tr>
           <tr data-c="hw"><td>1/4-20 1in socket head screw</td><td></td><td>12</td><td class="num">12 <small>(1 each)</small></td><td class="num free">Free</td></tr>
         </tbody>
-        <tfoot><tr><td colspan="3">Totals</td><td class="num">591</td><td class="num">250</td></tr></tfoot>
+        <tfoot><tr><td colspan="3">Totals</td><td class="num">592</td><td class="num">250</td></tr></tfoot>
       </table>
     </div>
 
