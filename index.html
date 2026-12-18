@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AwRM — Autonomous wRestling Machine | PIE 2026</title>
+<meta name="description" content="PIE 2026 final project: an arm wrestling robot that measures and responds to the force the user is inputting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><span class="brand-mark">AwRM</span><span class="brand-sub">PIE 2026</span></a>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#demo">In Action</a>
+    <a href="#process">Design Process</a>
+    <a href="#diagram">System</a>
+    <a href="#electrical">Electrical</a>
+    <a href="#mechanical">Mechanical</a>
+    <a href="#software">Software</a>
+    <a href="#budget">Budget</a>
+  </nav>
+  <div class="nav-progress"><span id="navProgress"></span></div>
+</header>
+
+<!-- ============ HERO: SCROLL-SCRUBBED EXPLODED VIEW ============ -->
+<section class="hero" id="top">
+  <div class="hero-sticky">
+    <div class="hero-grid" aria-hidden="true"></div>
+
+    <div class="hero-title" id="heroTitle">
+      <p class="eyebrow">PIE 2026 Final Project</p>
+      <h1>AwRM</h1>
+      <p class="hero-expand">(<b>A</b>utonomous <b>w</b><b>R</b>estling <b>M</b>achine)</p>
+      <p class="hero-team">Rosalind Chang · Asher Stuart · Mateo Ballardes · Elijah Chau · Max Mccall</p>
+    </div>
+
+    <div class="stage" id="heroStage">
+      <canvas id="heroCanvas" width="1280" height="720" aria-label="Exploded view animation of the arm wrestling robot CAD model"></canvas>
+      <svg class="callouts" id="heroCallouts" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <!-- anchor (ax,ay) → label (lx,ly) -->
+        <g class="co" style="--i:0"><line x1="700" y1="120" x2="860" y2="120"/><circle cx="700" cy="120" r="7"/><text x="875" y="112">Handle</text><text class="sub" x="875" y="142">TPU, Onshape</text></g>
+        <g class="co" style="--i:1"><line x1="692" y1="420" x2="860" y2="420"/><circle cx="692" cy="420" r="7"/><text x="875" y="412">Steel arm</text><text class="sub" x="875" y="442">1in x 3/4in steel bar</text></g>
+        <g class="co" style="--i:2"><line x1="845" y1="755" x2="960" y2="560"/><circle cx="845" cy="755" r="7"/><text x="975" y="552">Deep socket</text><text class="sub" x="975" y="582">3/8in drive, 1/2in</text></g>
+        <g class="co" style="--i:3"><line x1="1150" y1="790" x2="1230" y2="640"/><circle cx="1150" cy="790" r="7"/><text x="1245" y="632">Sport gearbox</text><text class="sub" x="1245" y="662">100:1</text></g>
+        <g class="co" style="--i:4"><line x1="1420" y1="830" x2="1420" y2="770"/><circle cx="1420" cy="830" r="7"/><text x="1420" y="722" text-anchor="middle">CIM motor</text><text class="sub" x="1420" y="752" text-anchor="middle">AndyMark 2.5in</text></g>
+        <g class="co" style="--i:5"><line x1="1545" y1="880" x2="1545" y2="990"/><circle cx="1545" cy="880" r="7"/><text x="1545" y="1030" text-anchor="middle">Motor clamp</text></g>
+        <g class="co" style="--i:6"><line x1="880" y1="830" x2="900" y2="960"/><circle cx="880" cy="830" r="7"/><text x="915" y="968">80/20 frame</text><text class="sub" x="915" y="998">40mm t-slotted rails</text></g>
+        <g class="co" style="--i:7"><line x1="650" y1="830" x2="650" y2="985"/><circle cx="650" cy="830" r="7"/><text x="650" y="1025" text-anchor="middle">Mechanical stops</text></g>
+        <g class="co" style="--i:8"><line x1="520" y1="720" x2="520" y2="650"/><circle cx="520" cy="720" r="7"/><text x="520" y="630" text-anchor="middle">Encoder mount</text></g>
+      </svg>
+    </div>
+
+    <div class="hud">
+      <span class="hud-label" id="hudLabel">ASSEMBLED</span>
+      <div class="hud-bar"><span id="hudBar"></span></div>
+      <span class="hud-hint" id="hudHint">scroll to explode ↓</span>
+    </div>
+  </div>
+</section>
+
+<main>
+
+<!-- ============ 1. OVERVIEW / OBJECTIVES ============ -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <p class="kicker">01 — Intro &amp; Overview</p>
+    <h2>An arm that arm wrestles back.</h2>
+    <div class="two-col">
+      <div class="prose reveal">
+        <p>PIE (Principles of Integrated Engineering) is a hands-on project based class where students learn to design, build and integrate projects across various engineering disciplines. Students work on smaller mini projects before taking on a larger final, a summative 2 month project with up to 5 people and a budget up to 350 dollars.</p>
+        <p>For our final project we decided to make an arm wrestling robot. Initially, we planned on having an arm with multiple degrees of freedom to simulate the twisting action of the wrist, elbow and shoulder. For our final product we settled on 1 degree of freedom that mimicked some of the shoulder and elbow action in a real arm wrestling match. The main difficulties we faced with our project were handling and responding to the large amount of torque generated, by both the user and motor which controlled the arm. As a result many of the mechanical, electrical and software decisions were based around these objectives.</p>
+      </div>
+      <div class="stats reveal-stagger">
+        <div class="stat"><span class="stat-n" data-count="55">0</span><span class="stat-u">Nm</span><span class="stat-l">target torque (Asher)</span></div>
+        <div class="stat"><span class="stat-n" data-count="240">0</span><span class="stat-u">Nm</span><span class="stat-l">motor + gearbox stall torque</span></div>
+        <div class="stat"><span class="stat-n" data-count="100">0</span><span class="stat-u">:1</span><span class="stat-l">gear ratio</span></div>
+        <div class="stat"><span class="stat-n" data-count="1">0</span><span class="stat-u">DOF</span><span class="stat-l">shoulder + elbow action</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub-h" id="objectives">Objectives</h3>
+    <p class="prose reveal">The main objective of our arm wrestling robot was to create an arm which can measure and respond to the force that the user is inputting. Additionally, the user must be safe while it is operating.</p>
+    <div class="obj-grid reveal-explode">
+      <article class="obj">
+        <span class="obj-tag mech">Mechanical</span>
+        <p>Mechanically, this requires a rigid structure primarily made of metal that is bolted or clamped to the table. Mechanical stops are needed to limit the range of motion of the arm and prevent the arm from crushing the user's hand under its own force.</p>
+      </article>
+      <article class="obj">
+        <span class="obj-tag elec">Electrical</span>
+        <p>Electrically, we used torque sensors, encoders and limit switches. Torque sensors in the form of strain gauges let us measure the force that the player is generating. Encoders and limit switches monitor and limit position to cut power once the arm hits certain angles.</p>
+      </article>
+      <article class="obj">
+        <span class="obj-tag soft">Software</span>
+        <p>Software wise, our code reads the signals from the sensors and runs it through some logic in order to determine if the player should win, lose or stalemate at any given time. Through our software, we also planned to program various difficulties so our robot could be suitably challenging for players of various strength levels.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. SYSTEM IN ACTION ============ -->
+<section class="section alt" id="demo">
+  <div class="wrap">
+    <p class="kicker">02 — System in Action</p>
+    <h2>Photos &amp; video</h2>
+
+    <div class="demo-row">
+      <figure class="demo-video reveal">
+        <video src="assets/video/demo.mp4" poster="assets/video/demo-poster.webp" controls playsinline muted loop preload="metadata"></video>
+        <figcaption>Rosalind vs. AwRM</figcaption>
+      </figure>
+      <div class="prose reveal">
+        <h3 class="sub-h">Final system</h3>
+        <p>Our final design featured most of the features we planned to include in our projects. We had a 1 degree of freedom robot arm securely mounted to the table that could respond to user input. We had also planned for several different modes and game types. The modes could vary in difficulty as well as the “strategy” of the robot arm. For one it would start strong but then get weaker, another one would ramp up its strength over time, and then some would exert force in short sporadic bursts. Overall we had mostly achieved what we had set out to do in our initial project.</p>
+      <div class="modes reveal-stagger">
+        <div class="mode"><svg viewBox="0 0 120 50" aria-hidden="true"><path d="M5 10 C40 10 60 40 115 42"/></svg><span>Start strong, then get weaker</span></div>
+        <div class="mode"><svg viewBox="0 0 120 50" aria-hidden="true"><path d="M5 42 C50 42 70 10 115 8"/></svg><span>Ramp up strength over time</span></div>
+        <div class="mode"><svg viewBox="0 0 120 50" aria-hidden="true"><path d="M5 40 H25 V12 H35 V40 H58 V12 H66 V40 H88 V12 H98 V40 H115"/></svg><span>Short sporadic bursts</span></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="media-grid reveal-explode">
+      <figure class="fig zoomable"><img src="assets/img/mech-stop-limit-switch.webp" alt="80/20 mechanical stop with limit switch next to the arm" loading="lazy"><figcaption>Mechanical stop and limit switch</figcaption></figure>
+      <figure class="fig zoomable"><img src="assets/img/encoder-top.webp" alt="MT6701 encoder mounted under the gearbox output shaft" loading="lazy"><figcaption>Encoder, top view</figcaption></figure>
+      <figure class="fig zoomable"><img src="assets/img/handle-brim.webp" alt="Handle brim clearing the mechanical stop" loading="lazy"><figcaption>Handle brim clearance</figcaption></figure>
+    </div>
+
+    <!-- Rubric Req 3: what prevented further demonstrations -->
+    <div class="issue reveal">
+      <div class="issue-photos">
+        <img class="zoomable-img" src="assets/img/gearbox-pinion.webp" alt="Planetary gear with teeth sheared off" loading="lazy">
+        <img class="zoomable-img" src="assets/img/gearbox-output.webp" alt="Gearbox output carrier with the pins sheared off" loading="lazy">
+        <img class="zoomable-img" src="assets/img/gearbox-ring-gear.webp" alt="Gearbox housing with bent internal ring gear teeth" loading="lazy">
+      </div>
+      <div class="issue-text">
+        <span class="fail-tag">Demo day</span>
+        <h3>What broke</h3>
+        <p>Unfortunately right before demo day, about half an hour beforehand, we broke the gearbox of our robot during testing. The teeth of the external gears of the planetary completely sheared off along with the pins that held them onto the shaft. As a result, the gearbox was completely destroyed and the motor could not provide any resistance for the arm. Additionally the internal gears were also severely bent in several places.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. DESIGN PROCESS ============ -->
+<section class="section" id="process">
+  <div class="wrap">
+    <p class="kicker">03 — Design Process</p>
+    <h2>From brake-clutch to direct drive</h2>
+
+    <ol class="timeline">
+
+      <!-- Sprint 1 -->
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <h3>Sprint 1: motor requirements</h3>
+        <p class="prose">During the duration of sprint 1 we began planning our system and measuring the requirements to achieve an equal opposing force against opponents.</p>
+        <p class="prose">Our goal for our motor is to produce a lot of torque (at least 90Nm, according to our calculations) and to let a person win (while providing an opposing force). A human arm wrestler can produce about 120Nm. We also probably have to add a bit of margin for potential shock loads on the motor. We should probably spec our motor to have a peak torque of 150Nm. Our speed requirements are low, we probably don't need more than 10RPM.</p>
+        <div class="calc-row reveal-stagger">
+          <div class="calc"><span>Peak torque spec</span><b>150 Nm</b></div>
+          <div class="calc"><span>Speed</span><b>10 RPM</b></div>
+          <div class="calc"><span>P = τ · RPM · 2π/60</span><b>≈ 157 W</b></div>
+          <div class="calc"><span>at 80% efficiency</span><b>≈ 200 W</b></div>
+        </div>
+        <h4>Is backdrivability overrated?</h4>
+        <p class="prose">Originally, we thought that our motor likely had to be backdrivable in order to provide a torque to resist a person “beating” the robot. However, it may be possible to simulate the torque by changing the motor’s position over time, without backdriving it. Modern controllers can update a BLDC from 1kHz to 80kHz, which should be fast/granular enough for a human to not notice that the arm doesn’t actually “give”. Torque is proportional to acceleration, so if we want the person to win, we can drive the motor in the opposite direction and change the arm’s position over time.</p>
+      </li>
+
+      <!-- Research / options -->
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <h3>Options we explored</h3>
+        <p class="prose">Three methods for creating resistance. First is using a spring which tension can be adjusted. Second is pneumatic or hydraulic pressure. Third is electric motor.</p>
+        <div class="opt-grid reveal-explode">
+          <div class="opt">
+            <h4>Mechanical clutch</h4>
+            <p class="price">McMaster-Carr ~$160–1000+</p>
+            <ul class="pc">
+              <li class="pro">Removes need for back drivability</li>
+              <li class="pro">Torque input to arm can be controlled by clutch</li>
+              <li class="pro">Mechanically very simple</li>
+              <li class="con">Kinetic friction when clutch is slipping i.e. when robot is losing will create a lot of heat</li>
+              <li class="con">Heat can cause clutch to degrade over time and or cause safety issues</li>
+              <li class="con">Clutch ‘slip’ can be hard to control</li>
+            </ul>
+          </div>
+          <div class="opt">
+            <h4>Electromagnetic clutch</h4>
+            <p class="price">McMaster-Carr ~$100–1000+</p>
+            <p>Basically a normal dc motor but in reverse, generates a magnetic field which opposes force.</p>
+          </div>
+          <div class="opt">
+            <h4>Quasi direct drive</h4>
+            <p class="price">Robstride 04 $255 · AKE90-8 $483</p>
+            <p>A quasi-direct drive (QDD) actuator is probably the best motor for an arm wrestling robot, as it pairs a high torque BLDC with a low-ratio transmission, so we can have both the torque we need and backdrivability. Unfortunately, when looking for candidates that meet our requirements, it ends up getting expensive.</p>
+          </div>
+          <div class="opt">
+            <h4>Pneumatics</h4>
+            <p class="price">over $1000</p>
+            <p>Alternatives, such as a pneumatic system, would be much more expensive (over 1000 dollars), and likely less responsive, as physical air molecules moving through a valve is likely slower than electric current.</p>
+          </div>
+        </div>
+      </li>
+
+      <!-- Motor & gearbox -->
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <h3>Our motor and gearbox</h3>
+        <div class="two-col">
+          <p class="prose">For this project we used a 2.5 inch AndyMark CIM motor that we received as surplus material from the robotics lab on campus. This motor is able to output a maximum torque of 2.4 Nm and reach a maximum speed of 6000 RPM according to its data sheet. Because we were likely going to need significantly more than 2.4 Nm of torque and wouldn’t need to go very fast, we purchased a compatible gearbox from AndyMark that had a gear ratio of 100:1, increasing our stall torque to 240Nm and greatly reducing our speed.</p>
+          <figure class="fig zoomable"><img src="assets/img/cim-motor-curve.webp" alt="CIM motor performance curve: speed, efficiency, current and power versus torque" loading="lazy"><figcaption>CIM motor curve (AndyMark am-0255)</figcaption></figure>
+        </div>
+      </li>
+
+      <!-- Force requirements -->
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <h3>Determining force requirements</h3>
+        <div class="two-col">
+          <div>
+            <p class="prose">In order to determine the amount of torque that we would need to exert, we went to the local gym to test our strength against the weights and determine the force being exerted by our strongest member, Asher, which clocked in at roughly 220 Newtons (50lbs) of force.</p>
+            <p class="prose">To determine torque, we then measured the length of Asher’s forearm which came in at 0.25 m, meaning that Asher’s total torque output was 55 Nm. This is the number we would use for our design calculations later on.</p>
+            <div class="equation">τ = F · r = 220 N × 0.25 m ≈ <b>55 Nm</b></div>
+          </div>
+          <figure class="fig zoomable portrait"><img src="assets/img/gym-test.webp" alt="Asher pulling a cable machine at the gym to measure arm force" loading="lazy"><figcaption>Asher testing at the gym</figcaption></figure>
+        </div>
+      </li>
+
+      <!-- Initial design -->
+      <li class="tl-item reveal">
+        <span class="tl-dot"></span>
+        <h3>Initial design: brake-pad clutch</h3>
+        <div class="two-col">
+          <div>
+            <p class="prose">Initially our goal was to have a single joint arm that would use a brake pad-inspired design to allow backdrivability in our motor.</p>
+            <p class="prose">The gearbox and motor would output constant torque, but the actual amount of torque transmitted to the arm would depend on the amount of friction force between the two high-friction plates, which would itself depend on how much pressure the servomotor would be pushing the plates together with. This system would allow us direct control over the difficulty that the user would have in overpowering the motor, but would also serve as a “clutch” that would allow the arm to be backdriven without placing excessive strain on the motor, since the discs would eventually slide past one another once the user’s torque exceeded the torque generated by friction.</p>
+            <!-- TODO (team): check this matches the equation image in your doc (it did not export). -->
+            <div class="equation">τ = μ<sub>s</sub> · F<sub>N</sub> · r</div>
+          </div>
+          <figure class="fig zoomable light"><img src="assets/img/initial-design.webp" alt="Initial design sketch: servomotor pressing high-friction plates between the gearbox and the arm" loading="lazy"><figcaption>Initial brake-pad clutch design</figcaption></figure>
+        </div>
+      </li>
+
+      <!-- Issues -->
+      <li class="tl-item reveal">
+        <span class="tl-dot warn"></span>
+        <h3>Issues with initial design and analysis</h3>
+        <p class="prose">Because the arm’s axis of rotation would need to be centered with the friction plates, we were quite concerned with their footprint and thus chose to limit their radius to 38.1 mm (1.5 inches, .0381 m), that way the axis along which the robot and user would be wrestling would be close enough to the table surface that it wouldn’t be uncomfortable for the user. Our research also found that if we were to use rubber as the material for the plates, we could expect a coefficient of static friction of roughly 1.16. This allowed us to determine the magnitude of the normal force that we would need to produce enough friction to transfer the desired 55 Nm of torque, which came out to roughly 1247 N total or 623.5 N of force applied inwards onto each disk.</p>
+        <div class="calc-row reveal-stagger">
+          <div class="calc"><span>r</span><b>0.0381 m</b></div>
+          <div class="calc"><span>μ<sub>s</sub> (rubber)</span><b>1.16</b></div>
+          <div class="calc"><span>τ target</span><b>55 Nm</b></div>
+          <div class="calc hot"><span>F<sub>N</sub> needed</span><b>≈ 1247 N</b></div>
+        </div>
+        <p class="prose">Upon realizing how much force would be required to reach our target torque of 55 Nm we determined that we could not reasonably produce that much force without massively draining our budget and resources, needing materials with high friction coefficients and regulating contact between the plates with high force over a large area. There were also concerns about such high friction and normal forces leading to component wear, which would place further stress on our budget and increase the possibilities for failure and potential injuries. Realizing that the brake-clutch style system would not be viable in our situation, our team made the decision to pivot to a simpler design.</p>
+      </li>
+
+      <!-- Pivot -->
+      <li class="tl-item reveal">
+        <span class="tl-dot good"></span>
+        <h3>Pivot to a simpler system</h3>
+        <div class="two-col">
+          <p class="prose">Our pivot massively reduced the amount of components involved in our assembly, removing the servomotor and disc plates in favor of a strain gauge that would allow us to sense how much force the user was exerting on the arm, and adjust the motor’s output and direction accordingly to allow the user to win if they were able to exceed a certain force threshold. This new design lost the mechanical backdrivability of the old design, but could achieve the same effect via electrical and software means, all while needing less parts and space. It also had the added benefit of allowing us to directly transfer torque from the gearbox to the arm, which meant we could easily reach our target torque of 55 Nm given that our motor and gearbox had a stall torque of 240 Nm, more than 5 times the target.</p>
+          <figure class="fig zoomable light"><img src="assets/img/system-diagram.webp" alt="Block diagram: hand, strain gauge, encoder, gearbox, motor, controller, Arduino, battery" loading="lazy"><figcaption>Simplified system after the pivot</figcaption></figure>
+        </div>
+      </li>
+
+      <!-- Safety -->
+      <li class="tl-item reveal">
+        <span class="tl-dot warn"></span>
+        <h3>Safety features</h3>
+        <p class="prose">User safety was at the top of our priority list for this project. We built a powerful system that users have to directly interact with, so it was critical that we take several steps to anticipate ways someone could get hurt and address them before they occur. Here are some of the following safety features we implemented:</p>
+        <div class="safety-grid reveal-explode">
+          <div class="safety"><span class="layer">1</span><h4>Software stops</h4><p>Using the encoder our code is able to determine the current angle of the arm and adjust the motor’s output accordingly, we have systems in place within our software that will prevent the motor from pushing the arm outside of a predefined range of angles, ensuring that it would be unable to hurt the user.</p><img class="safety-img zoomable-img" src="assets/img/encoder-top.webp" alt="Magnetic encoder under the output shaft" loading="lazy"></div>
+          <div class="safety"><span class="layer">2</span><h4>Electrical stops</h4><p>We also bought some limit switches that we attached to the mechanical stops such that they would be triggered right before the arm hits the mechanical stops. These are wired such that when triggered, they will force the arduino to cut power to the motor, preventing potential accidents.</p></div>
+          <div class="safety"><span class="layer">3</span><h4>Mechanical stops</h4><p>Should the software prove unable to stop the arm’s motion for whatever reason, we also installed some 80/20 aluminum by the sides of the mounting to physically prevent the arm from traveling all the way down to the baseplate and potentially pinning/crushing somebody’s hand against the wood baseplate. The height of the mechanical stops was measured such that Asher’s hand is able to be balled into a fist and still fit cleanly beneath the lowest height the arm reaches, ensuring that regardless of what the user’s hand size is, they will be able to quickly move it away if something goes wrong.</p><img class="safety-img zoomable-img" src="assets/img/mech-stop-limit-switch.webp" alt="Mechanical stop with limit switch" loading="lazy"></div>
+          <div class="safety"><span class="layer">4</span><h4>Other safety features</h4><p>After we installed the mechanical stops, we realized that the jagged corners of the mechanical stops and their proximity to the arm’s handle could result in a pinch point that could hurt the user if their hand was too low on the handle, so we modified the handle to add a brim that would keep the user’s hands and fingers above the place where the stop meets the arm. We also sanded down the rough edges on the mechanical stop just in case to further mitigate potential injury.</p><img class="safety-img zoomable-img" src="assets/img/handle-brim.webp" alt="Handle brim keeping fingers above the stop" loading="lazy"></div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 4. SYSTEM DIAGRAM ============ -->
+<section class="section alt" id="diagram">
+  <div class="wrap">
+    <p class="kicker">04 — System Diagram</p>
+    <h2>How the subsystems connect</h2>
+    <div class="tabs reveal" role="tablist">
+      <button class="tab active" role="tab" data-tab="mech">Mechanical</button>
+      <button class="tab" role="tab" data-tab="elec">Electrical</button>
+      <button class="tab" role="tab" data-tab="soft">Software</button>
+    </div>
+    <div class="tab-panels reveal">
+      <div class="tab-panel active" data-panel="mech">
+        <figure class="fig zoomable light"><img src="assets/img/diagram-mechanical.webp" alt="Mechanical diagram: handle, arm, strain gauge mount, gearbox, motor, mounting assembly, encoder mount" loading="lazy"></figure>
+        <div class="prose">
+          <h3>Mechanical</h3>
+          <p>Mechanically our arm had to be able to output at least 55 Nm of torque, be attached to the baseplate securely enough that it could withstand at least twice that torque, be able to move in two directions about an axis, and be safe for the user to operate even in the case of software and/or electrical failure.</p>
+          <ul class="deps"><li>Handle</li><li>Arm</li><li>Strain gauge mount</li><li>Gearbox</li><li>Motor</li><li>Mounting assembly</li><li>Encoder mount</li></ul>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="elec">
+        <figure class="fig zoomable"><img src="assets/img/diagram-electrical.webp" alt="Electrical system architecture diagram showing power, data and actuation between battery, Arduino, encoder, limit switch, Spark MAX and CIM motor" loading="lazy"></figure>
+        <div class="prose">
+          <h3>Electrical</h3>
+          <p>Diagram of the electrical system architecture with data and energy flows. Our motor is powered by a 11.1V (3s) LiPo battery, and our Arduino Uno is powered by a 5V battery pack. The Arduino supplies power to our sensor, a MT6701 magnetic encoder, which reads the position and velocity of the arm. The Arduino reads sensor measurements over I2C, processes the measurements, and sends appropriate pulse width modulation (PWM) control signals to the Rev Spark MAX ESC, driving the motor.</p>
+          <div class="legend">
+            <span><i class="sw energy"></i>Power</span>
+            <span><i class="sw data"></i>Data</span>
+            <span><i class="sw act"></i>Actuation</span>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="soft">
+        <figure class="fig zoomable"><img src="assets/img/diagram-software.webp" alt="Software system architecture: encoder angle and arm velocity over I2C and limit switch on/off signal into Arduino UNO R4 running motor_encoder.ino, motor speed over PWM to REV Spark MAX and CIM motor" loading="lazy"></figure>
+        <div class="prose">
+          <h3>Software</h3>
+          <p class="spec">motor_encoder.ino</p>
+          <ul class="bullets">
+            <li><b>Libraries:</b> Wire.h, Servo.h, HX711.h, REVLib.h</li>
+            <li><b>Inputs:</b> Strain Force, Encoder Angle, Arm Velocity</li>
+            <li><b>Outputs:</b> Motor Speed</li>
+            <li>Negative feedback loop</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ELECTRICAL ============ -->
+<section class="section" id="electrical">
+  <div class="wrap">
+    <p class="kicker">05 — Electrical Design</p>
+    <h2>60 A continuous, 130 A stall</h2>
+
+    <div class="two-col">
+      <div class="prose reveal">
+        <h3 class="sub-h">Motor driver</h3>
+        <p>In terms of the motor driver, we needed one that could supply 60 Amps continuously while handling up to the motor’s maximum current draw of 130 Amps. Additionally, we wanted to spec out a motor driver that could definitely work with the CIM Brushed Motor. Because the motor is commonly used in FRC, we knew for sure that the REV Spark MAX would work (over PWM), since it seemed to be the primary touted motor driver in the robotics competition space. Additionally, we looked at other motor drivers, but staying within the budget was a major concern, especially for such an expensive single component (upwards of 120). One thing to note is that the REV Spark could function normally at 60 A and peak at 100 A max, which was still under our theoretical maximum current draw of 130 A. This note pushed us towards considering purchasing circuit breakers for power protection.</p>
+        <table class="mini-table">
+          <thead><tr><th>Controller</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td>ODESC3.6 Single-Drive (ODrive based)</td><td>$69</td></tr>
+            <tr><td>Kelly SPM Mini Full Bridge 4Q (120A–200A)</td><td>$99</td></tr>
+            <tr><td>Kelly KDS Mini Brushed (48V, 120A continuous)</td><td>$116</td></tr>
+            <tr><td>Roboclaw Solo 60A</td><td>$119.95</td></tr>
+            <tr><td>36V 275A (Curtis 1204 fit)</td><td>$176</td></tr>
+            <tr class="chosen"><td>REV SPARK MAX (used, eBay) ✓<br><small>Compatible with AndyMark Motor, 60 A to 100 A max</small></td><td>$60</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack-col reveal">
+        <figure class="fig zoomable light"><img src="assets/img/motor-curve-annotated.webp" alt="CIM motor curve annotated: aiming for 200 Nm with 1:100 gearbox = 2.2 Nm from motor counting loss, so peak 90A?" loading="lazy"><figcaption>Aiming for 200 Nm with 1:100 gearbox = 2.2 Nm from motor counting loss</figcaption></figure>
+        <div class="pair">
+          <figure class="fig zoomable"><img src="assets/img/motor-driver-test-1.webp" alt="Arduino and breadboard wired up for motor controller testing" loading="lazy"></figure>
+          <figure class="fig zoomable"><img src="assets/img/motor-driver-test-2.webp" alt="Arduino, breadboard and HX711 wired up on the bench" loading="lazy"></figure>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Power / batteries</h3>
+    <div class="two-col">
+      <ul class="prose bullets reveal">
+        <li>Discussion between SLA and LiPo (4s LiFePO4 or 3s LiPo)</li>
+        <li>Needed enough stored charge (amp hours) to supply 60 Amps continuously at 12V</li>
+        <li>Also cared about max discharge limits</li>
+        <li>From research online, it seems like a lot of entire FRC robots only need batteries that supply 12V 18 Ah.</li>
+        <li>Replaced XT60 battery connectors with Anderson connectors, and crimped Anderson connectors onto input and output of the motor driver.</li>
+      </ul>
+      <table class="mini-table reveal">
+        <thead><tr><th>Battery</th><th>Spec</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td>MK Battery ES17-12 (FRC)</td><td>12V 18Ah</td><td>$120 / 2</td></tr>
+          <tr><td>EXP12180 SLA</td><td>12V 18Ah, 60 A</td><td>$50</td></tr>
+          <tr><td>Power-Sonic PS-1290 SLA</td><td>12V 9Ah</td><td>$24</td></tr>
+          <tr><td>SigmasTek SP12-50-NB</td><td>12V 50Ah</td><td>$80</td></tr>
+          <tr class="chosen"><td>Ovonic 3S LiPo ✓</td><td>11.1V 7600mAh</td><td>$36</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="photo-row reveal-explode">
+      <figure class="fig zoomable"><img src="assets/img/battery-xt60.webp" alt="3S LiPo battery with its original XT60 connector" loading="lazy"></figure>
+      <figure class="fig zoomable"><img src="assets/img/battery-anderson.webp" alt="LiPo battery leads with Anderson connector" loading="lazy"></figure>
+      <figure class="fig zoomable"><img src="assets/img/battery-charging.webp" alt="Ovonic 7600 mAh 3S LiPo on a balance charger" loading="lazy"></figure>
+    </div>
+
+    <h3 class="sub-h">Components</h3>
+    <div class="sg-row reveal">
+      <div class="prose">
+        <h4>Strain gauge / load cell</h4>
+        <p>For our feedback, we planned to change difficulty by calculating how much the participant was pushing back against the arm using a strain gauge. We used a Wheatstone bridge with 3 120 ohm resistors and the strain gauge acted as a fourth resistor. Because the resistance of the strain gauge changes based on shear experienced, the Wheatstone bridge would act as a multi-stage voltage divider that could solve for the gauge’s resistance given the known values of the other resistors.</p>
+        <p class="spec">EA-13-240LZ-120/E · 120.0 Ω · gage factor 2.100 · HX711 amplifier</p>
+      </div>
+      <figure class="fig zoomable"><img src="assets/img/strain-gauge.webp" alt="Strain gauge with red and black leads" loading="lazy"></figure>
+    </div>
+    <div class="comp-grid reveal-explode">
+      <div class="comp"><h4>Arduino UNO R4 WiFi</h4><p>We used the Arduino UNO R4 WiFi for interfacing with the motor controller and sensors. This is because the sensors primarily used I2C, while the motor controller used PWM. The Arduino gave us a familiar environment to work on and had all capabilities necessary for control.</p></div>
+      <div class="comp"><h4>Limit switches</h4><p>For Emergency stops, we placed one at each side of the mechanical hard stops and one as a standalone trigger intended for the participant. Simple binary HIGH or LOW control over gpio.</p><p class="spec">V-153-1C25 micro switch × 2</p></div>
+      <div class="comp"><h4>Magnetic encoder</h4><p class="spec">MT6701 · I2C</p><p>The magnetic encoder was used to detect angle using a hall effect. Simply put, a magnet is placed along our arm’s axis of rotation, and changes in its magnetic field is detected by an integrated circuit that translates these changes to angular rotation.</p><p>Need a diametric magnet, can be pressfit into output shaft. Typically 6mm in diameter and 2.5mm in height. Air gap between sensor and magnet should be about 0.5mm to 2mm.</p></div>
+      <div class="comp"><h4>Circuit breakers</h4><p class="spec">Trips at 100A</p><p>For limiting overcurrent.</p></div>
+      <div class="comp"><h4>Wiring</h4><p class="spec">Battery: 12 AWG · Spark MAX in/out: 12 AWG, Anderson 1327</p></div>
+    </div>
+
+    <h3 class="sub-h">Perfboard</h3>
+    <div class="perf-stack reveal" id="perfStack">
+      <img src="assets/img/perfboard-3d.webp" alt="3D render of the perfboard with HX711 module and LEDs" loading="lazy">
+      <img src="assets/img/perfboard-top.webp" alt="Perfboard layout, top view" loading="lazy">
+      <img src="assets/img/perfboard-detail.webp" alt="Perfboard layout detail with HX711 module" loading="lazy">
+      <img src="assets/img/perfboard-bottom.webp" alt="Perfboard wiring, solder side" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. MECHANICAL: SCROLLY EXPLODED WALKTHROUGH ============ -->
+<section class="section alt" id="mechanical">
+  <div class="wrap">
+    <p class="kicker">06 — Mechanical Design</p>
+    <h2>Part by part</h2>
+    <div class="req-grid reveal-stagger">
+      <div class="req"><b>≥ 55 Nm</b><span>torque output</span></div>
+      <div class="req"><b>2×</b><span>that torque held by the mounting</span></div>
+      <div class="req"><b>2 directions</b><span>of motion about one axis</span></div>
+      <div class="req"><b>Safe</b><span>even if software and/or electrical fail</span></div>
+    </div>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly-sticky">
+      <div class="stage small">
+        <img src="assets/img/poster.webp" alt="Exploded CAD view of the arm wrestling robot" class="scrolly-img">
+        <svg class="spot" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <mask id="spotMask">
+              <rect width="1920" height="1080" fill="white"/>
+              <ellipse id="spotHole" cx="960" cy="540" rx="900" ry="520" fill="black"/>
+            </mask>
+          </defs>
+          <rect width="1920" height="1080" fill="#0e1014" fill-opacity=".72" mask="url(#spotMask)"/>
+          <ellipse id="spotRing" cx="960" cy="540" rx="900" ry="520" fill="none"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="scrolly-steps">
+      <article class="step" data-spot="700,125,120,110">
+        <p class="step-n">Handle</p>
+        <h3>Handle design</h3>
+        <p>We designed a grip for the user to interact with through Onshape, iterating on different ergonomic prototypes with PLA and gathering reviews until we landed on the final design and moved into TPU prints for improved flexibility.</p>
+        <figure class="fig"><img src="assets/img/handle-iterations.webp" alt="Five 3D-printed handle prototypes" loading="lazy"><figcaption>Handle Design Process: First prototype (Left) to Final Product (Right)</figcaption></figure>
+        <figure class="fig zoomable"><img src="assets/img/handle-brim.webp" alt="Final handle with brim mounted on the arm" loading="lazy"><figcaption>Final handle with brim</figcaption></figure>
+      </article>
+
+      <article class="step" data-spot="700,440,110,230">
+        <p class="step-n">Arm</p>
+        <h3>Arm details and analysis</h3>
+        <p class="spec">1in x 3/4in steel bar · 1ft</p>
+        <div class="placeholder ph-inline"><span class="ph-tag">TODO · team</span><p>FEA on arm and socket: determine if it’s strong enough.</p></div>
+      </article>
+
+      <article class="step" data-spot="860,750,130,90">
+        <p class="step-n">Drive</p>
+        <h3>Direct torque transfer</h3>
+        <p>The gearbox has a 0.5 inch circumscribed hexagonal shaft output that we directly connected to the arm via a welded socket.</p>
+        <p>It also had the added benefit of allowing us to directly transfer torque from the gearbox to the arm, which meant we could easily reach our target torque of 55 Nm given that our motor and gearbox had a stall torque of 240 Nm, more than 5 times the target.</p>
+        <p class="spec">3/8in drive 1/2in deep socket · 1/2in hex output shaft</p>
+      </article>
+
+      <article class="step" data-spot="1080,790,200,110">
+        <p class="step-n">Gearbox</p>
+        <h3>100:1 Sport gearbox</h3>
+        <p>Because we were likely going to need significantly more than 2.4 Nm of torque and wouldn’t need to go very fast, we purchased a compatible gearbox from AndyMark that had a gear ratio of 100:1, increasing our stall torque to 240Nm and greatly reducing our speed.</p>
+        <figure class="fig zoomable light"><img src="assets/img/cim-gearbox-table.webp" alt="AndyMark CIM gearbox ratio table with 100:1 highlighted" loading="lazy"><figcaption>AndyMark CIM gearbox options, 100:1 highlighted</figcaption></figure>
+      </article>
+
+      <article class="step" data-spot="1440,850,190,120">
+        <p class="step-n">Motor</p>
+        <h3>CIM motor</h3>
+        <p>For this project we used a 2.5 inch AndyMark CIM motor that we received as surplus material from the robotics lab on campus. This motor is able to output a maximum torque of 2.4 Nm and reach a maximum speed of 6000 RPM according to its data sheet.</p>
+        <p class="spec">8mm diameter shaft · 67 A max power · 130 A stall</p>
+      </article>
+
+      <article class="step" data-spot="740,790,300,170">
+        <p class="step-n">Mount</p>
+        <h3>Designing the mount</h3>
+        <p>In order to keep everything stable we decided that everything should be mounted onto a wooden baseplate, and our early attempts quickly showed that we would have to think about mounting more critically than in previous projects because of how strong the forces at play were.</p>
+        <p>Our initial stress testing showed us two things, PLA would not be strong enough to serve as the main structure of our mounting, and we’d want to spread the mounting out away from the axis of rotation to increase the leverage the mounting could exert while also reducing the stress it would face. We later found some 80/20 extruded aluminum to use for the mounting structure.</p>
+        <div class="pair">
+          <figure class="fig zoomable"><img src="assets/img/pla-mount-test.webp" alt="PLA mount separating from the wooden baseplate during stress testing" loading="lazy"></figure>
+          <figure class="fig zoomable"><img src="assets/img/mount-fail.webp" alt="Side view of the early mount failing under load" loading="lazy"></figure>
+        </div>
+        <p class="caption">Early PLA mount under stress</p>
+        <p>The main support for keeping the mounting stable is a beam of 80/20 aluminum that lays perpendicular to the axis of rotation. This 357 mm long beam is bolted into the baseplate at both ends by #6 gauge screws with a shank diameter of 3.5mm. Our calculations determined that the screws in wood had a minimum pull-out force of roughly 350 N, which with two ends at a radius of 178.5 mm from the axis of rotation allows the mounting to resist a minimum of 125Nm of torque, more than twice our target torque.</p>
+        <div class="equation">τ = 2 × 350 N × 0.1785 m ≈ <b>125 Nm</b></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. SOFTWARE ============ -->
+<section class="section" id="software">
+  <div class="wrap">
+    <p class="kicker">07 — Software &amp; Firmware</p>
+    <h2>Sense, decide, drive</h2>
+
+    <div class="flow reveal-stagger">
+      <div class="flow-node"><span>Encoder</span><small>angle + velocity · I2C</small></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node"><span>Limit switch</span><small>on/off signal</small></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node core"><span>Arduino UNO R4</span><small>motor_encoder.ino</small></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node"><span>Spark MAX</span><small>PWM</small></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node"><span>CIM motor</span><small>100:1</small></div>
+    </div>
+
+    <div class="two-col">
+      <div class="prose reveal">
+        <p>For our code, we used Arduino C.</p>
+        <h3 class="sub-h">Motor control</h3>
+        <p class="spec">Spark MAX PWM input: 1000 µs, 1500 µs = neutral, 2000 µs (±5% default input deadband)</p>
+        <ul class="bullets">
+          <li>Transfer function between speed &amp; pulse width</li>
+          <li>Synchronize with encoder to converge at a specific angle</li>
+          <li>PID</li>
+          <li>Human control mode</li>
+        </ul>
+        <p class="spec">Inputs: Strain Force, Encoder Angle, Arm Velocity → Outputs: Motor Speed · Negative feedback loop</p>
+        <div class="placeholder ph-inline"><span class="ph-tag">TODO · team</span><p>Describe how motor_encoder.ino is structured, its loop speed, and how the difficulty modes are coded.</p></div>
+
+        <h3 class="sub-h">Dependencies</h3>
+        <ul class="deps">
+          <li><code>Wire.h</code></li>
+          <li><code>Servo.h</code></li>
+          <li><code>HX711.h</code></li>
+          <li><code>REVLib.h</code></li>
+          <li>Arduino IDE</li>
+          <li>REV Hardware Client</li>
+        </ul>
+        <!-- TODO (team): link to the repo -->
+        <a class="btn" href="#" aria-disabled="true">View full source code →</a>
+      </div>
+      <div class="code reveal">
+        <div class="code-head"><span></span><span></span><span></span><em>strain_gauge_test.ino</em></div>
+<pre><code><span class="k">#include</span> <span class="s">"HX711.h"</span>
+
+<span class="k">#define</span> DT 6
+<span class="k">#define</span> SCK 7
+
+HX711 straingauge;
+
+<span class="t">void</span> <span class="f">setup</span>() {
+  Serial.<span class="f">begin</span>(115200);
+  straingauge.<span class="f">begin</span>(DT, SCK);
+  Serial.<span class="f">println</span>(<span class="s">"Initializing HX711..."</span>);
+
+  <span class="k">if</span> (straingauge.<span class="f">is_ready</span>()) {
+    Serial.<span class="f">println</span>(<span class="s">"HX711 connected!"</span>);
+  } <span class="k">else</span> {
+    Serial.<span class="f">println</span>(<span class="s">"HX711 not detected!"</span>);
+  }
+  straingauge.<span class="f">tare</span>(); <span class="c">// calibrate to zero</span>
+}
+
+<span class="t">void</span> <span class="f">loop</span>() {
+  <span class="k">if</span> (straingauge.<span class="f">is_ready</span>()) {
+    <span class="t">long</span> reading = straingauge.<span class="f">read</span>();
+    Serial.<span class="f">print</span>(<span class="s">"Raw strain gauge reading: "</span>);
+    Serial.<span class="f">println</span>(reading);
+  } <span class="k">else</span> {
+    Serial.<span class="f">println</span>(<span class="s">"HX711 not ready"</span>);
+  }
+  <span class="f">delay</span>(500);
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. BUDGET ============ -->
+<section class="section alt" id="budget">
+  <div class="wrap">
+    <p class="kicker">08 — Bill of Materials</p>
+    <h2>$250 spent · $591 to rebuild</h2>
+
+    <div class="budget-bar reveal" aria-label="Spent 250 of 591 dollars total value">
+      <div class="bb-spent" style="--w:42.3%"><span>Spent $250</span></div>
+      <div class="bb-free"><span>Free / found $341</span></div>
+    </div>
+
+    <div class="bom-filter reveal">
+      <button class="chip active" data-f="all">All</button>
+      <button class="chip" data-f="mech">Mechanical</button>
+      <button class="chip" data-f="elec">Electrical</button>
+      <button class="chip" data-f="hw">Hardware &amp; stock</button>
+    </div>
+
+    <div class="table-wrap reveal">
+      <table class="bom">
+        <thead><tr><th>Part</th><th>Part # / Link</th><th>Qty</th><th class="num">Value ($)</th><th class="num">Cost ($)</th></tr></thead>
+        <tbody>
+          <tr data-c="mech"><td>AndyMark CIM motor 2.5in</td><td><a href="https://andymark.com/products/2-5-in-cim-motor" target="_blank" rel="noopener">am-0255</a></td><td>1</td><td class="num">43</td><td class="num free">Free</td></tr>
+          <tr data-c="mech"><td>Andymark 100:1 sport gearbox</td><td><a href="https://andymark.com/products/sport-gearbox?variant=47721148874924" target="_blank" rel="noopener">am-4006_100</a></td><td>1</td><td class="num">118</td><td class="num">118</td></tr>
+          <tr data-c="mech"><td>3/8in drive 1/2in deep socket</td><td></td><td>1</td><td class="num">10</td><td class="num">10</td></tr>
+          <tr data-c="hw"><td>1in x 3/4in steel bar</td><td></td><td>1ft</td><td class="num">7</td><td class="num">7</td></tr>
+          <tr data-c="hw"><td>40mm hollow smooth t-slotted framing rails</td><td><a href="https://www.mcmaster.com/products/80%2F20-hardware/t-slotted-framing-rails-1~~/t-slotted-framing-and-fittings~rail-construction~hollow/" target="_blank" rel="noopener">McMaster</a></td><td>4ft</td><td class="num">40</td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>40mm slotted inside corner bracket</td><td><a href="https://www.mcmaster.com/5537T51/" target="_blank" rel="noopener">5537T51</a></td><td>6</td><td class="num">30 <small>(5 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>5 hole 90 degree angled flat plate</td><td></td><td>2</td><td class="num">26 <small>(13 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>5/16-18 slide-in economy t-nut</td><td><a href="https://www.mcmaster.com/4976N33/" target="_blank" rel="noopener">4976N33</a></td><td>22</td><td class="num">11 <small>(0.50 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>5/16-18 flange button head screw</td><td></td><td>22</td><td class="num">11 <small>(0.50 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>4” steel c-clamp</td><td></td><td>2</td><td class="num">40 <small>(20 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="elec"><td>Rev Spark Max motor controller</td><td><a href="https://andymark.com/collections/frc-control-system/products/rev-spark-max-brushless-and-brushed-dc-motor-controller" target="_blank" rel="noopener">am-4261</a></td><td>1</td><td class="num">100 <small>(bought used)</small></td><td class="num">60</td></tr>
+          <tr data-c="elec"><td>Ovonic CAR 3S LiPo RC battery</td><td><a href="https://www.amazon.com/dp/B07L6C47S5" target="_blank" rel="noopener">B07L6C47S5</a></td><td>1</td><td class="num">36</td><td class="num">36</td></tr>
+          <tr data-c="elec"><td>V-153-1C25 Micro Switch</td><td>V-153-1C25</td><td>2</td><td class="num">6 <small>(3 each)</small></td><td class="num">6</td></tr>
+          <tr data-c="elec"><td>Arduino R4 Wifi</td><td></td><td>1</td><td class="num">22</td><td class="num free">Free</td></tr>
+          <tr data-c="elec"><td>HX711 load cell amplifier</td><td><a href="https://www.amazon.com/dp/B010FG9RXO" target="_blank" rel="noopener">B010FG9RXO</a></td><td>1</td><td class="num">7</td><td class="num">7</td></tr>
+          <tr data-c="elec"><td>MT6701 magnetic rotary encoder</td><td><a href="https://www.amazon.com/dp/B0D3F44HZL" target="_blank" rel="noopener">MT6701</a></td><td>1</td><td class="num">6</td><td class="num">6</td></tr>
+          <tr data-c="mech"><td>TPU Filament</td><td></td><td>100g</td><td class="num">2 <small>(20 per kg)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="mech"><td>PLA Filament</td><td></td><td>100g</td><td class="num">2 <small>(20 per kg)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="elec"><td>Various Electronics</td><td>Dupont connectors, resistors, LEDs</td><td>—</td><td class="num">20</td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>3/4in plywood board</td><td></td><td>36in x 27in</td><td class="num">25</td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>2in x 4in lumber</td><td></td><td>4ft</td><td class="num">5</td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>10/32 2in socket head screw</td><td></td><td>4</td><td class="num">8 <small>(2 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>3in countersink wood screw</td><td></td><td>4</td><td class="num">4 <small>(1 each)</small></td><td class="num free">Free</td></tr>
+          <tr data-c="hw"><td>1/4-20 1in socket head screw</td><td></td><td>12</td><td class="num">12 <small>(1 each)</small></td><td class="num free">Free</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="3">Totals</td><td class="num">591</td><td class="num">250</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="notes reveal">
+      <h3>Notes</h3>
+      <ul>
+        <li>Free items were obtained from RoboLab, communal scrap pile, Wellesley dump or previously owned</li>
+        <li>Prices for Andymark components based on Andymark website</li>
+        <li>Prices for wood and metal stock based on price at home depot to the nearest dimension</li>
+        <li>Prices for 8020 components and screws based on McMasterCarr</li>
+        <li>Prices for filament, electronics and all other components based on Amazon</li>
+        <li>Costs rounded to the nearest dollar</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="brand-mark">AwRM</p>
+    <p>Rosalind Chang · Asher Stuart · Mateo Ballardes · Elijah Chau · Max Mccall</p>
+    <p class="muted">Principles of Integrated Engineering · Olin College of Engineering · Fall 2026</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+
+<script src="script.js"></script>
+</body>
+</html>
